@@ -1,0 +1,312 @@
+<Page
+    x:Class="winui_portfolio.Views.DcaSimulation"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:winui_portfolio.Views"
+    xmlns:lvc="using:LiveChartsCore.SkiaSharpView.WinUI"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Page.Resources>
+        <!-- 卡片统一样式定义 (Card Base Style) -->
+        <Style x:Key="MetricCardBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16,14" />
+        </Style>
+
+        <!-- 输入项标题样式 -->
+        <Style x:Key="InputLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,20,24,32" Spacing="20">
+
+            <!-- 顶部标题与简要描述 (Header Section) -->
+            <Grid>
+                <StackPanel Spacing="4">
+                    <TextBlock FontSize="26" FontWeight="SemiBold" Text="定投复利模拟 (DCA Investment Simulation)" />
+                    <TextBlock FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="设定每月定投额度、预期年化利率与定投周期，实时直观预测资产增长与复利收益" />
+                </StackPanel>
+                
+                <!-- 预设场景快捷按钮 (Preset Scenarios) -->
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="快捷方案:" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    <Button Content="稳健理财 (4%)" Click="PresetConservative_Click" />
+                    <Button Content="指数定投 (8%)" Click="PresetBalanced_Click" />
+                    <Button Content="积极成长 (12%)" Click="PresetAggressive_Click" />
+                    <Button ToolTipService.ToolTip="重置为默认值" Click="ResetButton_Click">
+                        <FontIcon Glyph="&#xE72C;" FontSize="12" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- 参数设置区域 (Input Parameters Section) -->
+            <Border Style="{StaticResource MetricCardBorderStyle}" Padding="20">
+                <StackPanel Spacing="16">
+                    <TextBlock FontSize="16" FontWeight="SemiBold" Text="参数配置 (Parameters)" />
+
+                    <Grid ColumnSpacing="24" RowSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- 1. 每月定投金额 (Monthly Contribution) -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Spacing="8">
+                            <Grid>
+                                <TextBlock Style="{StaticResource InputLabelStyle}" Text="每月定投金额 (Monthly Contribution)" />
+                                <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource AccentFillColorDefaultBrush}" x:Name="MonthlyAmountDisplay" Text="RM 1,000" />
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="130" />
+                                </Grid.ColumnDefinitions>
+                                <Slider x:Name="MonthlyAmountSlider" Minimum="100" Maximum="20000" StepFrequency="100" SmallChange="100" LargeChange="500" Value="1000" ValueChanged="Parameter_Changed" />
+                                <NumberBox Grid.Column="1" x:Name="MonthlyAmountNumberBox" Minimum="0" Value="1000" SpinButtonPlacementMode="Compact" ValueChanged="MonthlyAmountNumberBox_ValueChanged" />
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- 2. 预期年化收益率 (Annual Return Rate) -->
+                        <StackPanel Grid.Row="0" Grid.Column="1" Spacing="8">
+                            <Grid>
+                                <TextBlock Style="{StaticResource InputLabelStyle}" Text="预期年化收益率 (Annual Return Rate %)" />
+                                <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource AccentFillColorDefaultBrush}" x:Name="AnnualRateDisplay" Text="8.0%" />
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="130" />
+                                </Grid.ColumnDefinitions>
+                                <Slider x:Name="AnnualRateSlider" Minimum="0" Maximum="30" StepFrequency="0.5" SmallChange="0.5" LargeChange="2" Value="8.0" ValueChanged="Parameter_Changed" />
+                                <NumberBox Grid.Column="1" x:Name="AnnualRateNumberBox" Minimum="0" Maximum="100" Value="8.0" SpinButtonPlacementMode="Compact" ValueChanged="AnnualRateNumberBox_ValueChanged" />
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- 3. 定投周期 / 年限 (Investment Horizon) -->
+                        <StackPanel Grid.Row="1" Grid.Column="0" Spacing="8">
+                            <Grid>
+                                <TextBlock Style="{StaticResource InputLabelStyle}" Text="定投周期 (Investment Horizon)" />
+                                <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource AccentFillColorDefaultBrush}" x:Name="YearsDisplay" Text="10 年" />
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="130" />
+                                </Grid.ColumnDefinitions>
+                                <Slider x:Name="YearsSlider" Minimum="1" Maximum="40" StepFrequency="1" SmallChange="1" LargeChange="5" Value="10" ValueChanged="Parameter_Changed" />
+                                <NumberBox Grid.Column="1" x:Name="YearsNumberBox" Minimum="1" Maximum="60" Value="10" SpinButtonPlacementMode="Compact" ValueChanged="YearsNumberBox_ValueChanged" />
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- 4. 初始本金 / 启动资金 (Initial Capital) -->
+                        <StackPanel Grid.Row="1" Grid.Column="1" Spacing="8">
+                            <Grid>
+                                <TextBlock Style="{StaticResource InputLabelStyle}" Text="初始本金 (Initial Capital - 选填)" />
+                                <TextBlock HorizontalAlignment="Right" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource AccentFillColorDefaultBrush}" x:Name="InitialCapitalDisplay" Text="RM 0" />
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="130" />
+                                </Grid.ColumnDefinitions>
+                                <Slider x:Name="InitialCapitalSlider" Minimum="0" Maximum="200000" StepFrequency="1000" SmallChange="1000" LargeChange="10000" Value="0" ValueChanged="Parameter_Changed" />
+                                <NumberBox Grid.Column="1" x:Name="InitialCapitalNumberBox" Minimum="0" Value="0" SpinButtonPlacementMode="Compact" ValueChanged="InitialCapitalNumberBox_ValueChanged" />
+                            </Grid>
+                        </StackPanel>
+
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 核心测算结果指标 (Key Metric Results) -->
+            <Grid ColumnSpacing="14" RowSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 1. 累计投入本金 (Total Principal) -->
+                <Border Grid.Column="0" Style="{StaticResource MetricCardBorderStyle}">
+                    <StackPanel Spacing="6">
+                        <Grid>
+                            <TextBlock FontSize="13" FontWeight="Medium" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="总投入本金 (Total Principal)" />
+                            <FontIcon Glyph="&#xE8C7;" HorizontalAlignment="Right" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </Grid>
+                        <TextBlock x:Name="TotalPrincipalTextBlock" FontSize="22" FontWeight="Bold" Text="RM 0.00" />
+                        <TextBlock x:Name="MonthlyDetailSubTextBlock" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" Text="按月持续存入" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. 投资总收益 (Total Return / Profit) -->
+                <Border Grid.Column="1" Style="{StaticResource MetricCardBorderStyle}">
+                    <StackPanel Spacing="6">
+                        <Grid>
+                            <TextBlock FontSize="13" FontWeight="Medium" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="投资总收益 (Total Returns)" />
+                            <FontIcon Glyph="&#xE8E5;" HorizontalAlignment="Right" FontSize="16" Foreground="#107C41" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <TextBlock x:Name="TotalReturnTextBlock" FontSize="22" FontWeight="Bold" Foreground="#107C41" Text="+RM 0.00" />
+                            <Border x:Name="ReturnRateBadgeBorder" Background="#E6F4EA" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+                                <TextBlock x:Name="ReturnRateBadgeTextBlock" FontSize="11" FontWeight="SemiBold" Foreground="#107C41" Text="+0.0%" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" Text="时间与复利带来的收益" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. 期末总资产 (Total Portfolio Value) - 高亮 -->
+                <Border Grid.Column="2" 
+                        Background="{ThemeResource AccentFillColorDefaultBrush}" 
+                        BorderThickness="0" 
+                        CornerRadius="8" 
+                        Padding="16,14">
+                    <StackPanel Spacing="6">
+                        <Grid>
+                            <TextBlock FontSize="13" FontWeight="Medium" Foreground="White" Opacity="0.9" Text="期末总资产 (Ending Value)" />
+                            <FontIcon Glyph="&#xE946;" HorizontalAlignment="Right" FontSize="16" Foreground="White" Opacity="0.9" />
+                        </Grid>
+                        <TextBlock x:Name="EndingValueTextBlock" FontSize="22" FontWeight="Bold" Foreground="White" Text="RM 0.00" />
+                        <TextBlock x:Name="MultiplierTextBlock" FontSize="11" Foreground="White" Opacity="0.85" Text="资产翻倍效应" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 4. 收益占比 (Profit Ratio) -->
+                <Border Grid.Column="3" Style="{StaticResource MetricCardBorderStyle}">
+                    <StackPanel Spacing="6">
+                        <Grid>
+                            <TextBlock FontSize="13" FontWeight="Medium" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="收益占总资产比例" />
+                            <FontIcon Glyph="&#xE9D9;" HorizontalAlignment="Right" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </Grid>
+                        <TextBlock x:Name="ProfitRatioTextBlock" FontSize="22" FontWeight="Bold" Text="0.0%" />
+                        <TextBlock x:Name="PrincipalRatioSubTextBlock" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" Text="本金占比 100.0%" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 图表展示区域: 定投增长趋势折线图 (Growth Chart Section) -->
+            <Border Style="{StaticResource MetricCardBorderStyle}" Padding="20">
+                <StackPanel Spacing="16">
+                    <Grid>
+                        <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock FontSize="16" FontWeight="SemiBold" Text="定投资产积累走势图 (Asset Growth Trajectory)" />
+                            <TextBlock FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="对比本金线性投入与总资产复利增值之间的剪刀差" />
+                        </StackPanel>
+                        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" Spacing="12">
+                            <ToggleButton x:Name="ShowDataLabelsToggleButton" Click="ShowDataLabelsToggleButton_Click" ToolTipService.ToolTip="在图表折线点上显示/隐藏数值">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE8EC;" FontSize="13" />
+                                    <TextBlock Text="显示数值" VerticalAlignment="Center" FontSize="13" />
+                                </StackPanel>
+                            </ToggleButton>
+                            <ComboBox x:Name="ChartTypeComboBox" SelectedIndex="0" SelectionChanged="ChartTypeComboBox_SelectionChanged">
+                                <ComboBoxItem Content="折线对比图 (Line Chart)" />
+                                <ComboBoxItem Content="柱状堆叠图 (Stacked Column)" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 图例说明条 (Custom Legend) -->
+                    <StackPanel Orientation="Horizontal" Spacing="20" HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Border Width="14" Height="14" CornerRadius="3" Background="#0078D4" VerticalAlignment="Center" />
+                            <TextBlock Text="总资产规模 (Total Portfolio)" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Border Width="14" Height="14" CornerRadius="3" Background="#8A8886" VerticalAlignment="Center" />
+                            <TextBlock Text="总投入本金 (Total Principal)" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Border Width="14" Height="14" CornerRadius="3" Background="#107C41" VerticalAlignment="Center" />
+                            <TextBlock Text="累计投资收益 (Total Returns)" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- LiveCharts 模拟图表 -->
+                    <lvc:CartesianChart x:Name="DcaGrowthChart" Height="340" />
+                </StackPanel>
+            </Border>
+
+            <!-- 组合分析: 饼图资产占比 + 年度明细表 (Composition & Yearly Breakdown) -->
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="360" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 饼图: 最终本金与收益构成 (Principal vs Return Composition) -->
+                <Border Grid.Column="0" Style="{StaticResource MetricCardBorderStyle}" Padding="18">
+                    <StackPanel Spacing="12">
+                        <TextBlock FontSize="15" FontWeight="SemiBold" Text="期末资产构成 (Composition)" />
+                        <TextBlock FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="期末累计本金与收益的比例划分" />
+                        <lvc:PieChart x:Name="CompositionPieChart" Height="260" LegendPosition="Bottom" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 年度明细增长表 (Yearly Breakdown Schedule) -->
+                <Border Grid.Column="1" Style="{StaticResource MetricCardBorderStyle}" Padding="18">
+                    <StackPanel Spacing="12">
+                        <Grid>
+                            <TextBlock FontSize="15" FontWeight="SemiBold" Text="年度数据测算明细 (Year-by-Year Breakdown)" />
+                            <TextBlock HorizontalAlignment="Right" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" Text="单位: RM" />
+                        </Grid>
+
+                        <ListView x:Name="YearlyBreakdownListView" Height="260" SelectionMode="None">
+                            <ListView.HeaderTemplate>
+                                <DataTemplate>
+                                    <Grid Padding="8,4" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="80" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="年份" FontWeight="SemiBold" FontSize="12" />
+                                        <TextBlock Grid.Column="1" Text="累计本金" FontWeight="SemiBold" FontSize="12" TextAlignment="Right" />
+                                        <TextBlock Grid.Column="2" Text="累计收益" FontWeight="SemiBold" FontSize="12" TextAlignment="Right" />
+                                        <TextBlock Grid.Column="3" Text="期末总资产" FontWeight="SemiBold" FontSize="12" TextAlignment="Right" />
+                                        <TextBlock Grid.Column="4" Text="总收益率" FontWeight="SemiBold" FontSize="12" TextAlignment="Right" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.HeaderTemplate>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Padding="8,6" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="80" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding YearText}" FontSize="12" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding PrincipalText}" FontSize="12" TextAlignment="Right" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding ReturnText}" FontSize="12" TextAlignment="Right" VerticalAlignment="Center" Foreground="#107C41" FontWeight="Medium" />
+                                        <TextBlock Grid.Column="3" Text="{Binding TotalValueText}" FontSize="12" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="4" Text="{Binding ProfitRateText}" FontSize="12" TextAlignment="Right" VerticalAlignment="Center" Foreground="#107C41" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

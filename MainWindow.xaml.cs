@@ -71,6 +71,12 @@ namespace winui_portfolio
                 case "stockType":
                     contentFrame.Navigate(typeof(StockType));
                     break;
+                case "dcaSimulation":
+                    contentFrame.Navigate(typeof(DcaSimulation));
+                    break;
+                case "snapshotCompare":
+                    contentFrame.Navigate(typeof(SnapshotComparison));
+                    break;
             }
         }
     }

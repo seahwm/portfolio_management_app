@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <WindowsPackageType>None</WindowsPackageType>
     <OutputType>WinExe</OutputType>
@@ -122,6 +122,16 @@
   </ItemGroup>
   <ItemGroup>
     <Page Update="Views\SnapshotAssetAdd.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Views\DcaSimulation.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Views\SnapshotComparison.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>

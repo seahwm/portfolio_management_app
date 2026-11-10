@@ -34,6 +34,8 @@
                 <NavigationViewItem Icon="AllApps" Content="资产管理" Tag="snapshot" />
                 <NavigationViewItem Icon="Tag" Content="资产类型" Tag="assetType" />
                 <NavigationViewItem Icon="Bullets" Content="股票类型" Tag="stockType" />
+                <NavigationViewItem Icon="Calculator" Content="定投模拟" Tag="dcaSimulation" />
+                <NavigationViewItem Icon="Switch" Content="快照对比" Tag="snapshotCompare" />
             </NavigationView.MenuItems>
             <Frame x:Name="contentFrame" SourcePageType="views:Dashboard"/>
         </NavigationView>
