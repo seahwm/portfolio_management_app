@@ -71,6 +71,9 @@ namespace winui_portfolio
                 case "stockType":
                     contentFrame.Navigate(typeof(StockType));
                     break;
+                case "stockMapping":
+                    contentFrame.Navigate(typeof(StockMapping));
+                    break;
                 case "dcaSimulation":
                     contentFrame.Navigate(typeof(DcaSimulation));
                     break;

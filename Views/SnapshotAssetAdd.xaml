@@ -11,7 +11,20 @@
     <Grid Padding="20">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="16" HorizontalAlignment="Stretch" MaxWidth="700">
-                <TextBlock Text="添加资产" FontSize="22" FontWeight="Bold"/>
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="添加资产" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <Button x:Name="AutoAddMoomooButton"
+                            Grid.Column="1"
+                            Click="AutoAddMoomooButton_Click"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE896;" FontSize="14"/>
+                            <TextBlock Text="自动添加 Moomoo 资产" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <InfoBar x:Name="ErrorInfoBar" IsOpen="False" Severity="Error" IsClosable="True" />
 
                 <Grid ColumnSpacing="16" RowSpacing="16" HorizontalAlignment="Stretch">
                     <Grid.ColumnDefinitions>

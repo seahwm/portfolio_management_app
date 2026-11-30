@@ -46,13 +46,9 @@ namespace winui_portfolio.Views
 
                     UnitsInput.Value = (double)stock.Units;
                     AvgPriceInput.Value = (double)stock.AvgPrice;
-                    AvgPriceInput.Text = stock.AvgPrice.ToString("N2");
                     CurrentPriceInput.Value = (double)stock.CurrentPrice;
-                    CurrentPriceInput.Text = stock.CurrentPrice.ToString("N2");
                     DividendYieldInput.Value = (double)stock.DividendYield;
-                    DividendYieldInput.Text = stock.DividendYield.ToString("N2");
                     AccumulatedProfitInput.Value = (double)stock.AccumulatedProfit;
-                    AccumulatedProfitInput.Text = stock.AccumulatedProfit.ToString("N2");
                     RemarkInput.Text = stock.Remark ?? string.Empty;
                 }
             }
@@ -77,11 +73,6 @@ namespace winui_portfolio.Views
             TitleTextBlock.Text = !string.IsNullOrWhiteSpace(stock.Name) ? stock.Name : "股票详情";
             StockTypeBadgeText.Text = !string.IsNullOrWhiteSpace(stock.StockType) ? stock.StockType : "未分类";
             StockTypeBadge.Visibility = !string.IsNullOrWhiteSpace(stock.StockType) ? Visibility.Visible : Visibility.Collapsed;
-
-            AvgPriceInput.Text = stock.AvgPrice.ToString("N2");
-            CurrentPriceInput.Text = stock.CurrentPrice.ToString("N2");
-            DividendYieldInput.Text = stock.DividendYield.ToString("N2");
-            AccumulatedProfitInput.Text = stock.AccumulatedProfit.ToString("N2");
 
             ApplicationDataService.SaveSnapshots();
             OnStockChanged?.Invoke();

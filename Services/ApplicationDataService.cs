@@ -27,6 +27,9 @@ namespace winui_portfolio.Services
         public static ObservableCollection<string> StockTypes { get; set; } =
             new ObservableCollection<string>();
 
+        public static ObservableCollection<StockMapping> StockMappings { get; set; } =
+            new ObservableCollection<StockMapping>();
+
         public static Dictionary<string, AssetType> AssetTypeMap { get; set; } = new Dictionary<string, AssetType>();
 
         private static string DATA_FOLDER_PATH = "./data";
@@ -101,10 +104,32 @@ namespace winui_portfolio.Services
             }
         }
 
+        private static void LoadStockMappings(JsonArray stockMappingArr)
+        {
+            StockMappings.Clear();
+            foreach (var item in stockMappingArr)
+            {
+                string symbol = item?["symbol"]?.ToString() ?? string.Empty;
+                string alias = item?["alias"]?.ToString() ?? string.Empty;
+                string stockType = item?["stockType"]?.ToString() ?? string.Empty;
+                if (string.IsNullOrWhiteSpace(symbol) && string.IsNullOrWhiteSpace(alias))
+                {
+                    continue;
+                }
+                StockMappings.Add(new StockMapping
+                {
+                    Symbol = symbol,
+                    Alias = alias,
+                    StockType = stockType
+                });
+            }
+        }
+
         private static void ParseJsonNode(JsonNode node)
         {
             LoadAssetType(node["assetType"] as JsonArray ?? []);
             LoadStockType(node["stockType"] as JsonArray ?? []);
+            LoadStockMappings(node["stockMapping"] as JsonArray ?? []);
 
             if (node["data"] is JsonArray dataArray)
             {
@@ -316,10 +341,45 @@ namespace winui_portfolio.Services
             File.WriteAllText(DATA_FILE_PATH, updatedJson, Encoding.UTF8);
         }
 
+        public static void SaveStockMapping()
+        {
+            JsonNode? rootNode = null;
+            if (File.Exists(DATA_FILE_PATH))
+            {
+                string jsonStr = File.ReadAllText(DATA_FILE_PATH, Encoding.UTF8);
+                if (!string.IsNullOrWhiteSpace(jsonStr))
+                {
+                    rootNode = JsonNode.Parse(jsonStr);
+                }
+            }
+            rootNode ??= new JsonObject();
+
+            JsonArray stockMappingArr = new JsonArray();
+            foreach (var item in StockMappings)
+            {
+                JsonObject itemObj = new JsonObject
+                {
+                    ["symbol"] = item.Symbol,
+                    ["alias"] = item.Alias,
+                    ["stockType"] = item.StockType
+                };
+                stockMappingArr.Add(itemObj);
+            }
+            rootNode["stockMapping"] = stockMappingArr;
+            var options = new JsonSerializerOptions
+            {
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+                WriteIndented = true
+            };
+            string updatedJson = rootNode.ToJsonString(options);
+            File.WriteAllText(DATA_FILE_PATH, updatedJson, Encoding.UTF8);
+        }
+
         public static void SaveAll()
         {
             SaveAssetType();
             SaveStockType();
+            SaveStockMapping();
             SaveSnapshots();
         }
     }

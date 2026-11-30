@@ -96,6 +96,21 @@
     </Page>
   </ItemGroup>
   <ItemGroup>
+    <Page Update="Views\StockMapping.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Views\StockMappingAdd.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Views\StockMappingDetail.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
     <Page Update="Views\SnapshotSummary.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>

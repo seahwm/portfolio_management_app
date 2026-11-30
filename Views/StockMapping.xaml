@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="winui_portfolio.Views.StockMapping"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:winui_portfolio.Views"
+    xmlns:models="using:winui_portfolio.Models"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid ColumnDefinitions="2*,3*">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.ColumnSpan="2" Grid.Row="0" Margin="5" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+            <Button Click="SyncStockMappings_Click">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE895;" />
+                    <TextBlock Text="同步股票" />
+                </StackPanel>
+            </Button>
+            <Button Click="AddStockMapping_Click">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE710;" />
+                    <TextBlock Text="添加股票映射" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+        <ListBox Grid.Row="1" Name="stockMappingList" ItemsSource="{x:Bind stockMappings}" SelectionChanged="stockMappingList_SelectionChanged">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="models:StockMapping">
+                    <Grid Padding="4,6" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock Text="{x:Bind Alias, Mode=OneWay}" FontWeight="SemiBold" />
+                            <TextBlock Text="{x:Bind Symbol, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="4" Padding="8,2" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind StockType, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <Frame x:Name="DetailFrame" Grid.Row="1" Grid.Column="1"/>
+    </Grid>
+</Page>
+

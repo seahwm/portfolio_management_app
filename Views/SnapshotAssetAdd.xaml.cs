@@ -27,6 +27,35 @@ namespace winui_portfolio.Views
             {
                 parentSnapshot = s;
             }
+            ErrorInfoBar.IsOpen = false;
+        }
+
+        private async void AutoAddMoomooButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (parentSnapshot == null) return;
+
+            ErrorInfoBar.IsOpen = false;
+            AutoAddMoomooButton.IsEnabled = false;
+            AddButton.IsEnabled = false;
+
+            try
+            {
+                Asset moomooAsset = await MoomooService.FetchMoomooAssetAsync();
+                parentSnapshot.Assets.Add(moomooAsset);
+                ApplicationDataService.SaveSnapshots();
+                this.Frame.Content = null;
+            }
+            catch (Exception ex)
+            {
+                ErrorInfoBar.Title = "获取 Moomoo 资产失败";
+                ErrorInfoBar.Message = $"无法从 http://127.0.0.1:22222 导入数据：{ex.Message}";
+                ErrorInfoBar.IsOpen = true;
+            }
+            finally
+            {
+                AutoAddMoomooButton.IsEnabled = true;
+                AddButton.IsEnabled = true;
+            }
         }
 
         public Visibility GetCostVisibility(object selectedItem)
