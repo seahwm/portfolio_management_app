@@ -1,8 +1,26 @@
-# WinUI 3 个人资产管理系统 (Portfolio Management System)
+# WinUI 3 个人资产管理系统 (Portfolio Management System) [已弃用 / Deprecated]
 
+[![Status: Deprecated](https://img.shields.io/badge/Status-Deprecated-red.svg)](https://github.com/seahwm/winui_portfolio/tree/go)
 [![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![WinUI 3](https://img.shields.io/badge/UI-WinUI%203-0078D4?logo=windows)](https://learn.microsoft.com/windows/apps/winui/winui3/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+> [!CAUTION]
+> **此 WinUI 3 版本 (`master` 分支) 已停止维护 (Deprecated)，强烈建议切换到全新的 [`go` 分支](https://github.com/seahwm/winui_portfolio/tree/go)（发布标签 `go-1.0`）！**
+>
+> **弃用原因：**
+> - **单文件打包极不稳定 (`PublishSingleFile` Build Fail)**：非打包 (`Unpackaged`) 自包含单文件导出经常出现发布失败或资源索引异常，维护成本过高。
+> - **产物体积过于臃肿**：自带 `.NET 8` + `Windows App SDK` + `SkiaSharp` 运行时 (`Runtime`) 后，单个 `.exe` 体积高达 **~230 MB**。
+> - **系统特性受限于运行时与 `MSIX`**：桌面通知 (`Notification`) 等诸多特性强绑定 `MSIX` 包身份 (`Package Identity`) 与外部运行时，难以兼顾绿色单文件运行与完整功能支持。
+>
+> **推荐替代方案：**
+> 请切换至 [`go` 分支](https://github.com/seahwm/winui_portfolio/tree/go)（基于 **Go + Wails v2 + React + TypeScript + Tailwind CSS + shadcn/ui** 重写）：
+> - 复用 Windows 系统自带 `WebView2`，打包为真正的单文件 `.exe`，体积仅 **~12 MB**（缩小 95%），构建快速稳定。
+> - 完整迁移并增强了本分支全部功能（含总览、三层资产与股票持仓、Moomoo 导入、股票映射、定投模拟、快照对比归因与「仅备注」功能），且 **100% 兼容原有 `./data/data.json`**。
+>
+> ```bash
+> git checkout go
+> ```
 
 基于 **WinUI 3** 与 **.NET 8** 构建的现代化 Windows 桌面端个人资产与投资管理工具，遵循 Fluent Design 设计语言，支持资产快照录入、股票持仓盈亏追踪与趋势图表可视化，并采用轻量透明的本地 JSON 数据存储。
 
