@@ -1,235 +1,136 @@
-# WinUI 3 个人资产管理系统 (Portfolio Management System)
+# 个人资产管理系统 (Portfolio Management System — Go / Wails Edition)
 
-[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
-[![WinUI 3](https://img.shields.io/badge/UI-WinUI%203-0078D4?logo=windows)](https://learn.microsoft.com/windows/apps/winui/winui3/)
+[![Go](https://img.shields.io/badge/Go-1.23+-00ADD8?logo=go)](https://go.dev/)
+[![Wails v2](https://img.shields.io/badge/Desktop-Wails%20v2-DF0000)](https://wails.io/)
+[![React 19](https://img.shields.io/badge/Frontend-React%2019%20%2B%20TS-61DAFB?logo=react)](https://react.dev/)
+[![Tailwind CSS v4](https://img.shields.io/badge/Style-Tailwind%20v4%20%2B%20shadcn%2Fui-38B2AC?logo=tailwindcss)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-基于 **WinUI 3** 与 **.NET 8** 构建的现代化 Windows 桌面端个人资产与投资管理工具，遵循 Fluent Design 设计语言，支持资产快照录入、股票持仓盈亏追踪与趋势图表可视化，并采用轻量透明的本地 JSON 数据存储。
+基于 **Go (Wails v2) + React + TypeScript + Tailwind CSS v4 + shadcn/ui** 重写的现代化 Windows 桌面端个人资产与投资管理工具。
+
+本分支 (`go`) 是原 `master` 分支 WinUI 3 版本的完整继任者：依托 Windows 系统内置的 `Edge WebView2` 运行时 (`Runtime`)，彻底摆脱了 WinUI 3 单文件发布频繁失败、体积膨胀（~230 MB）以及系统能力强绑定 `MSIX` 运行时的痛点，打包后的真正单文件可执行程序 (`Single-File Executable`) 仅 **~12 MB**，并 **100% 向下兼容** 原有 `./data/data.json` 数据格式。
 
 ---
 
 ## ⚠️ 免责声明 (Disclaimer)
 
 > [!WARNING]
-> 本项目的绝大部分代码均为 **Vibe Coding**（AI 辅助灵感编码）生成，主要供个人财务记录与技术探索之用。
-> 
-> - **不保证最佳性能**：代码未经严格的高并发或大数据量性能调优。
-> - **不保证 Bug-Free**：部分边界情况可能存在未捕获的异常或 UI 渲染小问题。
-> - **数据安全与备份**：请用户自行定期备份 `./data/data.json` 数据文件，作者不对因使用本程序导致的数据丢失或计算误差承担任何责任。
+> 本项目的绝大部分代码均为 **Vibe Coding**（AI 辅助编码）生成，主要供个人财务记录与技术探索之用。
+>
+> - **数据安全与备份**：请定期备份 `./data/data.json` 数据文件（后端已使用原子写入 `Atomic Write` 降低损坏风险，但仍建议定期异地备份）。
+> - **仅供参考**：作者不对因使用本程序导致的数据丢失、投资决策或计算误差承担任何责任。
 
 ---
 
-## ✨ 核心特性
+## ✨ 核心功能模块
 
-- **📊 资产总览 (Dashboard)**
-  - 实时统计净资产、流动资产、非流动资产等关键指标。
-  - 集成 [LiveCharts2](https://github.com/beto-rodriguez/LiveCharts2) (SkiaSharp)，提供直观的资产构成分布图与历史走势图表。
+1. **📊 投资组合总览 (`Dashboard`)**
+   - 8 项核心财务 KPI：总资产、总债务、净资产、股票资产及占比、股票收益及收益率、流动资产（无债务）、流动资产（无父母/债务）、退休资产。
+   - **年度资产变化趋势图 (`Yearly Asset Trends`)**：支持 6 个维度切换、动态自适应 Y 轴区间 (`Dynamic Y-Axis`) 与数据标签显示开关。
+   - **三大股票持仓分布环形图 (`Donut Charts`)**：按最新快照自动折算 `MYR`，呈现股票市场分布 (`Market`)、股票类型风格 (`Styles`) 与个股持仓分布 (`Holdings`，支持全部 / Top 5 / Top 10 切换)。
 
-- **📸 资产快照 (Asset Snapshots)**
-  - 按时间周期（如月度/季度）记录资产快照。
-  - 支持资产明细录入，跟踪各阶段资产配置变动与回报率。
+2. **📸 三层资产快照管理 (`Asset Snapshots`)**
+   - **第一层（快照列表 & 概览）**：按日期倒序管理每期快照，记录当日 `USD/MYR` 汇率，展示 2×2 KPI 概览卡片。
+   - **第二层（快照资产明细）**：录入/编辑/删除资产，`存款 (isValOnly)` 与 `债务 (isDebt)` 类型自动隐藏成本并归零；支持勾选 **「仅备注 (`Remark Only`)」** 标记已转移留档的记录，不参与任何统计计算；支持通过本地 Moomoo OpenD HTTP 接口 (`http://127.0.0.1:22222`) **一键导入 Moomoo 股票资产与持仓**。
+   - **第三层（个股持仓明细）**：统计账户总资金、股票总市值与闲置现金（含占比 / 透支提示），管理每只个股的股数、买入均价、现价、股息率、累计已实现收益及实时盈亏预览。
 
-- **📈 股票与投资追踪 (Stock Tracking)**
-  - 详细记录股票代码、名称、持股数、成本价、当前价与股票分类。
-  - 自动计算持仓市值、浮动盈亏与投资收益率。
+3. **🏷️ 资产类型管理 (`Asset Types`)**
+   - 自定义资产分类及其统计属性（`债务`、`退休金`、`存款`、`父母投资`）。
+   - 支持系统内置记录只读保护 (`sysRec`)、重命名时自动级联更新历史快照引用，以及删除前的引用安全检查。
 
-- **💱 币种支持**
-  - 目前仅支持 **USD（美元）** 与 **MYR（马来西亚林吉特）** 两种币种。
-  - 每次快照记录均包含 `usdRate`（USD 兑 MYR 汇率），用于统一资产折算与汇总统计。
+4. **📋 股票类型管理 (`Stock Types`)**
+   - 灵活维护股票分类标签（如美股、马股、ETF、高股息等）。
 
-- **🏷️ 自定义资产与股票类别 (Custom Categories)**
-  - 灵活配置资产类型（如现金、存款、房产、公积金等）与股票类型（如美股、马股、ETF、行业分类）。
+5. **🔖 股票映射管理 (`Stock Mappings`)**
+   - 维护股票代码 (`Symbol`)、程序记录别名 (`Alias`) 与所属股票类型的映射关系，供 Moomoo 自动导入时自动归类；支持一键 **「同步股票」** 从历史持仓补全未映射代码。
 
-- **💾 本地离线存储与高可维护性 (Local Storage)**
-  - 数据统一保存在可执行文件同级的 `./data/data.json` 目录中。
-  - 零云端依赖，保护个人财务隐私；便于日常备份、版本控制与跨设备迁移。
+6. **🧮 定投复利模拟 (`DCA Simulation`)**
+   - 实时滑块 + 数字框联动模拟月初定投复利曲线，内置稳健 (4%) / 指数 (8%) / 积极 (12%) 三套快捷方案，提供折线对比图、柱状堆叠图、期末资产构成环形图与年度测算明细表。
 
-- **🎨 现代化 Windows 11 设计**
-  - 深度适配 Windows 11 Fluent Design 与 Mica（云母）半透明背景质感。
+7. **🔄 快照周期对比与投资归因 (`Snapshot Comparison & Attribution`)**
+   - 任意选择两期快照（支持一键互换），自动剥离**期间追加本金**与**真实市场投资收益**生成自然语言归因结论。
+   - 提供 12 项核心指标对比卡片、7 项并排对比柱状图、个股持仓变动透视表（加仓 / 减仓 / 新买入 / 已清仓 / 碎股精度 `0.######`）及资产大类变动表。
 
----
-
-## 📄 数据结构说明 (`data.json`)
-
-系统的数据完全存储在 `./data/data.json` 文件中，顶层结构包含 `assetType`、`stockType` 和 `data` 三大数组。
-
-### 字段说明
-
-1. **`assetType`**：资产大类定义
-   - `name` (*string*)：资产类别名称（如 "现金"、"股票账户"、"公积金"）。
-   - `isValOnly` (*bool*)：是否仅记录总市值（不包含下属股票/证券持仓明细）。
-   - `isRetirement` (*bool*)：是否为退休/公积金资产。
-   - `isDebt` (*bool*)：是否为负债项目（净资产计算时会进行扣除）。
-   - `isParent` / `sysRec` (*bool*)：层级与系统预设标记。
-
-2. **`stockType`**：股票分类标签数组
-   - 字符串列表，例如 `["美股", "马股", "ETF", "高股息"]`。
-
-3. **`data`**：快照历史记录列表
-   - `date` (*string*)：快照日期，格式为 `YYYY-MM-DD`。
-   - `usdRate` (*decimal*)：该快照日期的 USD 兑 MYR 汇率。
-   - `assets` (*array*)：该快照下的各项资产列表：
-     - `name` (*string*)：资产名称（如 "Maybank 储蓄"、"Interactive Brokers"）。
-     - `value` (*decimal*)：资产当前估值。
-     - `cost` (*decimal*)：本金/成本金额。
-     - `currency` (*string*)：币种（目前限定 `MYR` 或 `USD`）。
-     - `type` (*string*)：对应的 `assetType` 名称。
-     - `remark` (*string*)：备注说明。
-     - `content` (*array, 可选*)：下属持仓明细（当非 `isValOnly` 时）：
-       - `symbol` (*string*)：股票代号。
-       - `name` (*string*)：股票名称。
-       - `stockType` (*string*)：所属股票分类。
-       - `units` (*decimal*)：持股股数。
-       - `avgPrice` (*decimal*)：买入均价。
-       - `currentPrice` (*decimal*)：当前市场单价。
-       - `dividendYield` (*decimal*)：股息率。
-       - `accumulatedProfit` (*decimal*)：累计已实现收益或股息。
-       - `currency` (*string*)：计价币种（`MYR` 或 `USD`）。
-
-### 结构示例
-
-```json
-{
-  "assetType": [
-    {
-      "name": "银行存款",
-      "isValOnly": true,
-      "isRetirement": false,
-      "isDebt": false,
-      "isParent": false,
-      "sysRec": true
-    },
-    {
-      "name": "美股投资",
-      "isValOnly": false,
-      "isRetirement": false,
-      "isDebt": false,
-      "isParent": false,
-      "sysRec": false
-    }
-  ],
-  "stockType": [
-    "美股",
-    "马股",
-    "ETF"
-  ],
-  "data": [
-    {
-      "date": "2026-09-01",
-      "usdRate": 4.25,
-      "assets": [
-        {
-          "name": "日常储蓄账户",
-          "value": 20000.0,
-          "cost": 20000.0,
-          "currency": "MYR",
-          "type": "银行存款",
-          "remark": "应急备用金"
-        },
-        {
-          "name": "券商主账户",
-          "value": 15000.0,
-          "cost": 12000.0,
-          "currency": "USD",
-          "type": "美股投资",
-          "remark": "美股长期持仓",
-          "content": [
-            {
-              "symbol": "VOO",
-              "name": "Vanguard S&P 500 ETF",
-              "stockType": "ETF",
-              "units": 20.0,
-              "avgPrice": 450.0,
-              "currentPrice": 520.0,
-              "dividendYield": 1.45,
-              "accumulatedProfit": 300.0,
-              "currency": "USD",
-              "remark": ""
-            }
-          ]
-        }
-      ]
-    }
-  ]
-}
-```
+8. **🎨 现代桌面体验**
+   - 可折叠左侧导航栏 (`Navigation Rail`)、浅色 / 深色模式 (`Light / Dark Mode`) 切换与持久化、全应用级未保存离开拦截 (`Unsaved Changes Guard`)。
 
 ---
 
-## 🛠️ 技术栈
+## 🛠️ 技术栈 (Tech Stack)
 
-| 模块 | 技术选型 | 说明 |
+| 层级 | 技术选型 | 说明 |
 | :--- | :--- | :--- |
-| **运行时框架** | .NET 8.0 (`net8.0-windows10.0.19041.0`) | 现代跨平台高性能 .NET 运行时 |
-| **UI 框架** | Windows App SDK / WinUI 3 | Windows 原生新一代桌面 UI 体系 |
-| **图表组件** | LiveChartsCore.SkiaSharpView.WinUI | 基于 SkiaSharp 的高性能图表引擎 |
-| **数据持久化** | System.Text.Json | 轻量高效的本地 JSON 序列化与读写 |
+| **桌面框架** | Wails v2 (`Go` + `Edge WebView2`) | 复用 Windows 系统 WebView2，无内置 Chromium，单文件仅 ~12 MB |
+| **后端与存储** | Go (`math/big.Rat` + 无损 JSON 存储) | 精确分数运算避免浮点误差；临时文件重命名原子写入 `./data/data.json` |
+| **前端框架** | React 19 + TypeScript + Vite 7 | 类型安全的 Wails 自动生成前后端绑定 (`wailsjs`) |
+| **UI 组件与样式** | Tailwind CSS v4 + shadcn/ui + Radix UI + Lucide | 现代化极简金融仪表盘风格，原生暗黑模式适配 |
+| **数据可视化** | Recharts | 响应式折线/面积图、分组/堆叠柱状图与环形分布图 |
 
 ---
 
-## 🚀 快速开始
+## 📄 数据结构说明 (`./data/data.json`)
+
+程序默认读写当前工作目录下的 `./data/data.json`（与原 WinUI 3 版本完全兼容），顶层包含 4 个数组字段：
+
+- `assetType`：资产类型定义（`name`、`isValOnly`、`isRetirement`、`isParent`、`isDebt`、`sysRec`）
+- `stockType`：股票类型标签列表（`string[]`）
+- `stockMapping`：股票代码映射列表（`symbol`、`alias`、`stockType`）
+- `data`：按日期倒序的快照数组（`date`、`usdRate`、`assets`）：
+  - 每条 `asset` 包含 `name`、`value`、`cost`、`currency`、`type`、`remark`、可选 `remarkOnly`（勾选为 `true` 时不参与任何计算）以及可选 `content`（个股持仓数组）。
+
+---
+
+## 🚀 开发与构建 (Development & Build)
 
 ### 前置要求
-- **操作系统**：Windows 10 (版本 1809 及以上) 或 Windows 11
-- **开发工具**：[Visual Studio 2022](https://visualstudio.microsoft.com/)（建议 17.8 及以上版本），安装以下工作负载：
-  - **.NET 桌面开发**（.NET Desktop Development）
-  - **Windows 应用 SDK C# 模板**
-- **.NET SDK**：[.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- **操作系统**：Windows 10 / 11（内置 `Microsoft Edge WebView2 Runtime`）
+- **Go**：`1.23+`
+- **Node.js**：`20+`
+- **Wails v2 CLI**：
+  ```powershell
+  go install github.com/wailsapp/wails/v2/cmd/wails@latest
+  ```
 
-### 克隆与运行
-
-1. **克隆仓库**：
-   ```bash
-   git clone <repository-url>
-   cd winui_portfolio
-   ```
-
-2. **本地调试运行**：
-   ```powershell
-   dotnet build -c Debug -p:Platform=x64
-   dotnet run --project winui_portfolio.csproj -p:Platform=x64
-   ```
-
----
-
-## 📦 打包与发布 (Publish)
-
-本项目配置为 **Unpackaged（非打包）独立部署**，支持发布为单文件（Single-File）可执行程序。
-
-### 方式一：命令行一键发布单文件 (x64)
+### 本地开发模式 (Hot Reload)
 
 ```powershell
-# 1. 清理旧构建缓存
-dotnet clean -c Release -p:Platform=x64
+# 1. 切换到 go 分支
+git checkout go
 
-# 2. 发布自包含单文件应用
-dotnet publish -c Release -p:Platform=x64
+# 2. 启动 Wails 热重载开发模式（自动读取仓库根目录 ./data/data.json）
+wails dev
 ```
 
-发布成功后的产物位于：
+### 运行单元测试
+
+```powershell
+go test -v ./...
+```
+
+### 打包生产单文件 `.exe`
+
+```powershell
+wails build
+```
+
+构建产物位于：
 ```text
-bin/win-x64/publish/x64/winui_portfolio.exe
+build/bin/portfolio.exe   # 单文件可执行程序，体积约 12 MB
 ```
-
-### 方式二：Visual Studio 界面发布
-
-1. 在解决方案管理器中，右键项目 `winui_portfolio` -> **发布 (Publish)**。
-2. 选择现有的发布配置文件（例如 `win-x64`）。
-3. 点击 **发布 (Publish)** 按钮即可。
 
 ---
 
-## 📂 数据管理与备份
+## 📂 便携运行与数据备份
 
-程序首次运行时，会在当前工作目录下自动初始化数据文件夹及文件：
+将打包出的 `portfolio.exe` 放在任意目录，同级建立 `data/` 目录即可独立运行：
 ```text
-winui_portfolio/
-  ├── winui_portfolio.exe
+portfolio/
+  ├── portfolio.exe
   └── data/
-       └── data.json    # 个人资产、快照及类型数据
+       └── data.json    # 个人资产、快照、类型与映射数据
 ```
 
-> **提示**：若需备份或迁移数据，只需复制 `data/data.json` 文件至新设备的对应目录下即可。
+> **提示**：仓库 `.gitignore` 已默认忽略所有 `data/`、`data.json` 与 `build/bin/` 产物，避免个人财务数据被误提交到 Git。
 
 ---
 
